@@ -1,5 +1,7 @@
 # Website maintenance
 
+Updated 2026-11-24. [完整中文手册](MAINTENANCE-ZH.md) · [PDF](The-Kind-Circle-Maintenance-ZH.pdf)
+
 ## Editing ordinary pages
 
 Use **Pages → Edit** and the visual block editor. Save, then open the public page and check it on a phone. English and Estonian are separate linked pages: update both versions. Avoid deleting and recreating an existing page because its ID may be used in menus, forms or site configuration.
@@ -8,11 +10,11 @@ Use **Pages → Edit** and the visual block editor. Save, then open the public p
 
 Edit **Our team** for English and **Meie meeskond** for Estonian. In Document Overview, expand Columns and a member Group. Each member has an Image, Heading and Paragraph blocks for role, languages, personal message and LinkedIn link, in that order. Use Image → Replace to change the portrait. To add someone, duplicate a member column and replace every field, including the link target and image alternative text.
 
-Portraits use a 4:5 display frame with scoped CSS crops. Replacing the image keeps the original file in the media library; preview the face position after replacing it. The current crop classes are defined in `team-page.css`. Desktop uses columns; phones stack members vertically. Team is a separate page between About us and Resource in the main menu.
+Portraits use a 4:5 display frame with scoped CSS crops. Replacing the image keeps the original file in the media library; preview the face position after replacing it. The current crop classes are defined in `team-page.css`. Keep two columns in each row; the six current profiles form three rows. Duplicate a two-column row for additional people rather than adding a third column to an existing row. Desktop uses columns; phones stack members vertically. Team is a separate page between About us and Resource in the main menu.
 
 ## Partners
 
-Use the relevant **Pages** entries in each language to edit the partner page with native blocks. Add or duplicate an existing partner group, upload a logo, and edit its text and external link. If the same partner appears on the homepage, update that separate page section too. Partner entries are not currently a separate structured post type.
+Use the relevant **Pages** entries in each language to edit the partner page with native blocks. Add or duplicate an existing partner group, upload a logo or photograph, and edit its text and external link. If the same partner appears on the homepage, update that separate page section too. Partner entries are not currently a separate structured post type. KCC was added after Chamber Teahouse and before the enquiry section in both languages on 2026-11-24.
 
 ## In-person activities
 
@@ -24,7 +26,7 @@ Before emailing registrants, confirm the event, booking status, recipients and m
 
 **City Surprise:** create or edit a round, set its independent featured picture, clue image, hint, task and deadline. The featured picture appears in listings; the clue appears in the round details. Check-ins are shown publicly according to the round’s submission flow, with email kept private. Manage submissions and the selected participant in the City Surprise admin screens.
 
-**Online projects:** maintain projects such as The Sky, The City. Review photo submissions in the moderation screen before publishing them. Participant emails and unpublished photographs must not be committed to this repository.
+**Online projects:** maintain projects such as The Sky, The City and My Pet Family. Pet Family is ongoing with no deadline; Open/Paused/Ended controls its availability. Its form requires nickname, private email, pet name, one JPG/PNG/WebP photo up to 5 MB, a story up to 1,000 characters and public-display consent. Review photo submissions in the moderation screen before publishing them. Participant emails and unpublished photographs must not be committed to this repository.
 
 Sky detail pages show the introduction, submission form/status, then the photo feed at the bottom. Both desktop and mobile show one submission per row; photos fit within a 560px maximum height and retain the lightbox.
 
@@ -44,7 +46,7 @@ Use **Website content** for shared contact and social links, footer text, and fo
 
 ## Guest likes and discussion replies
 
-Every public City Surprise check-in and approved Sky photo has a red heart and shared like count. A signed, HttpOnly, SameSite=Lax cookie remembers a browser for 180 days, set on its first like; the server stores a derived visitor hash. Repeat requests for the same desired state do not add duplicate votes. Clearing cookies or using another browser creates another visitor identity, so this is not a one-person-one-vote mechanism.
+Every public City Surprise check-in and approved Sky or Pet Family photo has a red heart and shared like count. A signed, HttpOnly, SameSite=Lax cookie remembers a browser for 180 days, set on its first like; the server stores a derived visitor hash. Repeat requests for the same desired state do not add duplicate votes. Clearing cookies or using another browser creates another visitor identity, so this is not a one-person-one-vote mechanism.
 
 Discussion replies need only a required nickname (80 characters maximum) and comment (2,000 characters maximum). No login or email is required. Replies are public, load 10 at a time, and use basic rate limiting, duplicate prevention, a honeypot and WordPress's disallowed-comment list. They do not trigger subscription or email notifications. No email, IP or user-agent field is stored in the reply object.
 
@@ -55,3 +57,19 @@ Back up the complete database, including the prefixed `tkc_online_likes` table a
 ## City Surprise description layouts
 
 The task editor accepts either mission-only text or a complete formatted description. A complete description with a **Hint** or **Vihje** heading is rendered as authored, including its headings, gesture and instructions; automatic task sections are not added again. Use the editor heading menu, without editing code. Mission-only rounds retain the automatic hint/mission/gesture layout. Maintain each language separately. The area-hint field still supplies list cards; deadline and clue/cover images remain in their own settings.
+
+## Cloudflare Turnstile and enquiry form validation
+
+Maintain the native integration at **Contact → Integration → Turnstile**. The expected state is **Turnstile is active on this site**. The Cloudflare widget is named **The Kind Circle – WordPress forms**, uses Managed mode and permits **thekindcircle.ee**. Keep site/secret keys in runtime settings only; never copy them into Git or screenshots. Configure fresh keys after migration, and update allowed hostnames when changing domain. No additional CAPTCHA plugin or per-form code is required.
+
+On 2026-11-24, all 12 enquiry forms were resaved after integration; the complete 19-form list showed zero configuration errors. Autoresponders in Mail (2) remain enabled. Organiser notification recipient remains info@thekindcircle.ee, with the submitter in Reply-To. Never use a visitor address as From.
+
+EN/ET Contact pages generated valid client-side challenge responses. No real form was submitted and actual mailbox delivery remains unverified. Turnstile is not an SMTP service. Continue checking Flamingo as well as email; photo-submission forms retain skip_mail. This CF7 integration does not change Events Manager booking fields or protect the separate custom guest-comment endpoint.
+
+If validation fails, inspect the visible error, allowed hostname and whether challenges.cloudflare.com scripts are blocked. Check Flamingo before asking someone to resubmit. Do not disable protection just to silence an error.
+
+## Site Tools 1.9.0 image compatibility
+
+Newsletter's missing contract_key option receives an empty default without editing vendor files or adding a paid license. This prevents its PHP warning from corrupting protected image responses. Sky previews fall back to the full image if only the thumbnail is missing, while retaining publication checks. A rejected or withdrawn image being inaccessible is expected. Do not move private photos into public uploads to work around this.
+
+The original setup files are seed content, not current team/partner exports. Do not rerun setup to update native pages.

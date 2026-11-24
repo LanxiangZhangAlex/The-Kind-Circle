@@ -31,3 +31,9 @@ Restore the previous plugin/theme package if the issue is limited to code. If a 
 The first administrator request after this update creates the prefixed `tkc_online_likes` table. Load an admin page before testing guest hearts. Comments use the native WordPress tables with the `tkc_online_reply` type. Include these tables in backups. No production page bodies or existing photo records need migration for the new layout and controls.
 
 Local boundary checks run with `php tests/online-interactions.php` and require SQLite3 and mbstring. They use synthetic records and an in-memory database, not the live website. They cover public/private target gating, nonce and origin validation, anonymous votes, duplicate prevention, comment field validation, privacy-safe responses and moderation visibility. They do not replace WordPress integration and browser checks.
+
+## Site Tools 1.9.0 and external form configuration
+
+Version 1.9.0 adds My Pet Family on the existing online-project workflow, pet-specific form validation and moderation labels, a missing-preview fallback, and the Newsletter contract_key compatibility default. Do not rerun the pet setup on an existing configured production project.
+
+Cloudflare Turnstile is a separate CF7 runtime integration, configured 2026-11-24. A ZIP install or Git clone does not restore its credentials or hostname configuration. Configure keys in Contact → Integration, verify EN/ET challenge responses, and perform controlled submission/delivery tests before treating email delivery as accepted. Keep keys and database exports private.
