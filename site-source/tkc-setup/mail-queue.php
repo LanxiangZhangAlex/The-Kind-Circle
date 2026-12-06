@@ -100,8 +100,11 @@ function tkcmq_process() {
         if (!$row) return;
         $atts = json_decode($row->payload, true);
         if (!is_array($atts)) { $wpdb->update($table, ['state' => 'failed', 'updated' => $now], ['id' => $row->id]); return; }
-        $wpdb->update($table, ['state' => 'processing', 'attempts' => $row->attempts + 1, 'updated' => $now], ['id' => $row->id]);
-        update_option('tkcmq_last_attempt', $now, false);
+        if ($wpdb->update($table, ['state' => 'processing', 'attempts' => $row->attempts + 1, 'updated' => $now], ['id' => $row->id]) !== 1) return;
+        if (!update_option('tkcmq_last_attempt', $now, false)) {
+            $wpdb->update($table, ['state' => 'uncertain', 'updated' => $now], ['id' => $row->id]);
+            return; // Cannot persist the rate guard: do not hand off any message.
+        }
         $GLOBALS['tkcmq_sending'] = true;
         try {
             $ok = wp_mail($atts['to'], $atts['subject'], $atts['message'], $atts['headers'], $atts['attachments']);

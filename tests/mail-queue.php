@@ -22,11 +22,11 @@ function wp_mail($to,$subject,$message,$headers,$attachments){
  return $transport;
 }
 class FakeDB {
- public $prefix='test_', $rows=[], $locked=false, $fail=false;
+ public $prefix='test_', $rows=[], $locked=false, $fail=false, $failUpdate=false;
  function prepare($sql,...$a){foreach($a as$v)$sql=preg_replace('/%[sd]/',is_numeric($v)?(string)$v:"'".str_replace("'","''",$v)."'",$sql,1);return$sql;}
  function get_var($sql){if(strpos($sql,'RELEASE_LOCK')!==false){$this->locked=false;return 1;}if(strpos($sql,'GET_LOCK')!==false){if($this->locked)return 0;$this->locked=true;return 1;}return null;}
  function insert($t,$data){if($this->fail)return false;$id=count($this->rows)+1;$this->rows[$id]=(object)array_merge(['id'=>$id,'attempts'=>0],$data);return 1;}
- function update($t,$data,$where){$id=$where['id'];foreach($data as$k=>$v)$this->rows[$id]->$k=$v;return 1;}
+ function update($t,$data,$where){if($this->failUpdate)return false;$id=$where['id'];foreach($data as$k=>$v)$this->rows[$id]->$k=$v;return 1;}
  function get_row($sql){foreach($this->rows as$r)if($r->state==='queued'&&$r->available<=time())return clone$r;return null;}
  function query($sql){return 0;}
 }
@@ -58,5 +58,6 @@ $a=json_decode($wpdb->rows[4]->payload,true);unlink($tmp);
 check(is_file($a['attachments'][0]),'queued attachment survives original deletion');
 $transport=true;$options['tkcmq_last_attempt']=0;tkcmq_process();check(!is_file($a['attachments'][0]),'private copy removed after handoff');
 check(enqueue('missing attachment',['/nonexistent/synthetic-tkc'])===false,'missing attachment never silently dropped');
+enqueue('claim failure');$before=count($sent);$wpdb->failUpdate=true;$options['tkcmq_last_attempt']=0;tkcmq_process();check(count($sent)===$before,'failed database claim cannot send or duplicate a queued message');check(!$wpdb->locked,'claim failure still releases worker lock');
 @rmdir(tkcq_private_dir().'/mail-queue');@rmdir(tkcq_private_dir());
 echo 'PASS: '.$checks." mail queue checks\n";
