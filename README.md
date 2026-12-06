@@ -40,7 +40,7 @@ docs/
   validate.yml         PHP syntax and public-file checks
 ```
 
-The theme version is **1.1.3** and Site Tools is **1.9.0** at this source snapshot. The live site uses WordPress **7.1.5** (observed 2026-11-24); Site Tools declares PHP **7.4+**. These are recorded versions, not a recommendation to keep an unsupported runtime. Validate compatibility before upgrading WordPress, PHP or dependencies.
+The theme version is **1.1.3** and Site Tools is **1.9.1** at this source snapshot. The live site uses WordPress **7.1.5** (observed 2026-11-24); Site Tools declares PHP **7.4+**. These are recorded versions, not a recommendation to keep an unsupported runtime. Validate compatibility before upgrading WordPress, PHP or dependencies.
 
 ## Running the website
 
@@ -101,3 +101,7 @@ No additional blanket license is applied to this project. WordPress and third-pa
 The bilingual team pages now contain six people in two columns per row. The Partner pages include the University of Tartu Korean Culture Club (KCC). These are native WordPress content changes and are not exported by the original seed generator.
 
 Cloudflare Turnstile is active through Contact Form 7 → Integration. All 12 enquiry forms were resaved and the 19-form list shows zero configuration errors. EN/ET Contact pages produced valid browser challenge responses. Actual notification/autoresponder delivery was not tested in this change. No keys or production exports are included here. Git push does not deploy WordPress.
+
+## Mail incident mitigation (2026-12-06)
+
+Site Tools 1.9.1 adds a durable, initially paused wp_mail queue with a global 60-second handoff interval, private attachment persistence and operator status page. Zone's provider-side sending restriction must be lifted separately before delivery resumes. See [maintenance](docs/MAINTENANCE.md#mail-queue-and-hosting-block-2026-12-06). Queue boundary tests run in GitHub Actions alongside the existing regressions. Real post-unblock mailbox delivery remains pending.

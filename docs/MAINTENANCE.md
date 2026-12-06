@@ -73,3 +73,17 @@ If validation fails, inspect the visible error, allowed hostname and whether cha
 Newsletter's missing contract_key option receives an empty default without editing vendor files or adding a paid license. This prevents its PHP warning from corrupting protected image responses. Sky previews fall back to the full image if only the thumbnail is missing, while retaining publication checks. A rejected or withdrawn image being inaccessible is expected. Do not move private photos into public uploads to work around this.
 
 The original setup files are seed content, not current team/partner exports. Do not rerun setup to update native pages.
+
+## Mail queue and hosting block (2026-12-06)
+
+Site Tools 1.9.1 queues WordPress `wp_mail` notifications in the private database table `{prefix}tkc_mail_queue`. Maintain it at **Tools → Mail queue / 邮件队列**. New messages are saved while sending is paused. The queue was deliberately left **PAUSED** pending Zone's removal of the web-server sending restriction; do not treat deployment as restored delivery.
+
+When running, one worker hands off at most one message per 60 seconds, protected by a MySQL named lock. A hosting HTTP cron calls `https://thekindcircle.ee/wp-cron.php` at minutes 00, 05, 10, …, 55; site traffic can trigger WordPress cron between these checks. Low traffic can therefore delay multiple notifications by several minutes. No fixed delivery time is guaranteed.
+
+`queued` means saved; `handed_off` means the transport accepted the send request, **not mailbox delivery**. A Zone `discard` can still follow an accepted PHP mail call. Check Zone logs and the actual recipient mailbox after unblocking. Transport errors retry after five minutes, at most three attempts; `failed` needs technical review. A killed/exceptional worker leaves `uncertain` for investigation rather than automatic resending. Successful payloads and private attachment copies are cleared; brief subject/state metadata is retained for seven days.
+
+The queue captures temporary HTML/from filters and copies attachments to protected storage before form cleanup. Include the queue table and protected `mail-queue` attachment subdirectory in backups. Do not deactivate Site Tools or roll back to 1.9.0 with pending mail: the old version sends new messages immediately and does not drain the queue. Do not use independent SMTP/API newsletter transports or run bulk campaigns while relying on this limiter.
+
+After Zone confirms unblocking: review pending messages and any expired links, resume in Tools, verify the controlled test and Zone `sent` status plus real receipt, and then review missed bookings separately. Messages discarded before 1.9.1 are not automatically recovered; avoid duplicate confirmations when resending them.
+
+Organiser notifications now go to the organisation mailbox. Mailbox forwarding delivers administrator copies while retaining the original; the extra Events Manager event-owner copy was disabled to avoid duplicates. Personal forwarding targets belong in Zone settings, not this public repository.

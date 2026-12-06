@@ -37,3 +37,9 @@ Local boundary checks run with `php tests/online-interactions.php` and require S
 Version 1.9.0 adds My Pet Family on the existing online-project workflow, pet-specific form validation and moderation labels, a missing-preview fallback, and the Newsletter contract_key compatibility default. Do not rerun the pet setup on an existing configured production project.
 
 Cloudflare Turnstile is a separate CF7 runtime integration, configured 2026-11-24. A ZIP install or Git clone does not restore its credentials or hostname configuration. Configure keys in Contact → Integration, verify EN/ET challenge responses, and perform controlled submission/delivery tests before treating email delivery as accepted. Keep keys and database exports private.
+
+## Site Tools 1.9.1 mail queue
+
+The first administrator request creates a new private queue table and defaults delivery to paused. This update does not edit existing events, bookings or page bodies. Configure a hosting cron for wp-cron.php (the current Starter schedule is every five minutes). Inspect Tools → Mail queue after installation. Keep it paused until Zone confirms that outbound website mail is unblocked. PHP transport acceptance is not evidence that the hosting filter or recipient mailbox accepted a message.
+
+Back up the queue table and protected mail attachment directory together. Before rollback, preserve all queued/failed/uncertain messages and pause other mail producers; older plugin files do not process queue records. Installation and a Git push cannot remove the provider's sending restriction.
