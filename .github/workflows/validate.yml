@@ -17,5 +17,7 @@ jobs:
         run: php tests/online-interactions.php
       - name: Test City Surprise descriptions
         run: php tests/city-description.php
+      - name: Test mail queue boundaries
+        run: php tests/mail-queue.php
       - name: Build WordPress packages
         run: python3 scripts/package.py
