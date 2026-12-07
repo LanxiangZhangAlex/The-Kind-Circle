@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const config = window.tkcFormProtection || {}, widgets = new WeakMap();
-  const selector = 'form.em-booking-form, form.tnp-subscription, .tnp-subscription form, .tnp-subscription-minimal form, form.tkci-reply-form';
+  const selector = 'form.em-booking-form, form.tnp-subscription, .tnp-subscription form, .tnp-subscription-minimal form, form.tkci-reply-form, form.tkcf-diagnostic';
   function scan() {
     document.querySelectorAll(selector).forEach(form => {
       let box = form.querySelector('.tkc-security-check');
@@ -15,7 +15,7 @@
       if (!window.turnstile || widgets.has(box)) return;
       // Closed comment accordions are rendered on opening, when their widget has a width.
       if (!box.getClientRects().length) return;
-      const action = form.matches('.em-booking-form') ? 'booking' : form.matches('.tkci-reply-form') ? 'comment' : 'newsletter';
+      const action = form.matches('.em-booking-form') ? 'booking' : form.matches('.tkci-reply-form') ? 'comment' : form.matches('.tkcf-diagnostic') ? 'diagnostic' : 'newsletter';
       try {
         widgets.set(box, window.turnstile.render(box, {
           sitekey: config.sitekey, action, size: 'flexible',
