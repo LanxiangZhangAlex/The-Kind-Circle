@@ -45,9 +45,9 @@
     form.addEventListener('submit',async e=>{
       e.preventDefault();if(!form.reportValidity())return;const submit=form.querySelector('.tkci-submit');submit.disabled=true;status.textContent=text.loading;
       try {
-        const data=await request('reply',{nickname:form.elements.nickname.value,comment:form.elements.comment.value,website:form.elements.website.value});
+        const data=await request('reply',{nickname:form.elements.nickname.value,comment:form.elements.comment.value,website:form.elements.website.value,tkc_turnstile_response:form.elements.tkc_turnstile_response?.value || ''});
         update(data);form.elements.comment.value='';status.textContent=data.message;await load(true);
-      }catch(e){status.textContent=e.message;}finally{submit.disabled=false;}
+      }catch(e){status.textContent=e.message;}finally{submit.disabled=false;window.tkcResetSecurity?.(form);}
     });
   }
   function scan(){document.querySelectorAll('.tkci-interactions').forEach(setup);}

@@ -102,7 +102,7 @@ function tkci_widget($kind, $entry) {
 add_action('wp_enqueue_scripts', function () {
     if (!is_page() || (!get_post_meta(get_queried_object_id(), '_tkcq_source', true) && !get_post_meta(get_queried_object_id(), '_tkcsky_source', true))) return;
     wp_enqueue_style('tkc-online-interactions', plugins_url('online-interactions.css', __FILE__), [], '1.8.0');
-    wp_enqueue_script('tkc-online-interactions', plugins_url('online-interactions.js', __FILE__), [], '1.8.0', true);
+    wp_enqueue_script('tkc-online-interactions', plugins_url('online-interactions.js', __FILE__), [], '1.9.2', true);
 });
 
 function tkci_ajax() {

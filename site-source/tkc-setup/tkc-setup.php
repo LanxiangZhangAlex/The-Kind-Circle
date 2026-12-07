@@ -2,7 +2,7 @@
 /**
  * Plugin Name: The Kind Circle Site Tools
  * Description: TKC bilingual page setup, shared event presentation, and form workflow integration. Uses Polylang, Events Manager, Contact Form 7, Flamingo and Newsletter.
- * Version: 1.9.1
+ * Version: 1.9.2
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
  */
@@ -13,6 +13,7 @@ require_once __DIR__.'/city-eggs.php';
 require_once __DIR__.'/event-gallery.php';
 require_once __DIR__.'/newsletter-compat.php';
 require_once __DIR__.'/mail-queue.php';
+require_once __DIR__.'/form-protection.php';
 require_once __DIR__.'/sky-city.php';
 require_once __DIR__.'/pet-family.php';
 require_once __DIR__.'/team-page.php';
@@ -102,7 +103,7 @@ function tkcs_create_form($type,$lang,$privacy){
     $markup.='<p><label>'.($et?'Sõnum':'Your message').' [textarea* your-message maxlength:5000]</label></p><div class="tkc-honey" aria-hidden="true"><label>Leave empty [text tkc-website tabindex:-1 autocomplete:off]</label></div>';
     $markup.='<p>[acceptance privacy] '.($et?'Olen lugenud ':'I have read the ').'<a href="'.esc_url($privacy).'">'.($et?'privaatsusteavet':'privacy notice').'</a>'.($et?' ja mõistan, kuidas minu päringut käsitletakse.':' and understand how my enquiry will be handled.').' [/acceptance]</p><p>[submit "'.($et?'Saada sõnum':'Send message').'"]</p>';
     $mail=['active'=>true,'subject'=>'[TKC] '.$title.' — [your-name]','sender'=>'The Kind Circle <info@thekindcircle.ee>','recipient'=>'info@thekindcircle.ee','body'=>"$title\nName: [your-name]\nEmail: [your-email]\n".($type==='volunteer'?"Role: [role]\n":'').($type==='contact'?"Topic: [topic]\n":'').($type==='partnership'?"Organisation: [organisation]\n":'')."\n[your-message]\n\nSent from [_post_url]",'additional_headers'=>'Reply-To: [your-email]','attachments'=>'','use_html'=>false,'exclude_blank'=>true];
-    $reply=['active'=>true,'subject'=>$et?'The Kind Circle: saime sinu sõnumi':'The Kind Circle: we received your message','sender'=>'The Kind Circle <info@thekindcircle.ee>','recipient'=>'[your-email]','body'=>$et?"Tere [your-name],\n\nAitäh ühendust võtmast. Saime sinu sõnumi ja võtame vajaduse korral ühendust. See on kättesaamise kinnitus, mitte rolli, annetuse ega koostöö heakskiit.\n\nThe Kind Circle MTÜ\ninfo@thekindcircle.ee":"Hello [your-name],\n\nThank you for getting in touch. We received your message and will follow up as appropriate. This confirms receipt, rather than acceptance of a role, donation or partnership.\n\nThe Kind Circle MTÜ\ninfo@thekindcircle.ee",'additional_headers'=>'Reply-To: info@thekindcircle.ee','attachments'=>'','use_html'=>false,'exclude_blank'=>true];
+    $reply=['active'=>false,'subject'=>$et?'The Kind Circle: saime sinu sõnumi':'The Kind Circle: we received your message','sender'=>'The Kind Circle <info@thekindcircle.ee>','recipient'=>'[your-email]','body'=>$et?"Tere [your-name],\n\nAitäh ühendust võtmast. Saime sinu sõnumi ja võtame vajaduse korral ühendust. See on kättesaamise kinnitus, mitte rolli, annetuse ega koostöö heakskiit.\n\nThe Kind Circle MTÜ\ninfo@thekindcircle.ee":"Hello [your-name],\n\nThank you for getting in touch. We received your message and will follow up as appropriate. This confirms receipt, rather than acceptance of a role, donation or partnership.\n\nThe Kind Circle MTÜ\ninfo@thekindcircle.ee",'additional_headers'=>'Reply-To: info@thekindcircle.ee','attachments'=>'','use_html'=>false,'exclude_blank'=>true];
     $messages=$form->prop('messages');$messages['mail_sent_ok']=$et?'Aitäh! Sinu sõnum on saadetud.':'Thank you! Your message has been sent.';$messages['validation_error']=$et?'Palun kontrolli märgitud välju.':'Please check the highlighted fields.';$messages['mail_sent_ng']=$et?'Sõnumi saatmine ei õnnestunud. Palun kirjuta info@thekindcircle.ee.':'The message could not be sent. Please email info@thekindcircle.ee.';
     $form->set_properties(['form'=>$markup,'mail'=>$mail,'mail_2'=>$reply,'messages'=>$messages,'additional_settings'=>"flamingo_email: \"[your-email]\"\nflamingo_name: \"[your-name]\"\nflamingo_subject: \"$title\""]);
     $form->save();return $form->id();

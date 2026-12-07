@@ -19,5 +19,7 @@ jobs:
         run: php tests/city-description.php
       - name: Test mail queue boundaries
         run: php tests/mail-queue.php
+      - name: Test public form protection
+        run: php tests/form-protection.php
       - name: Build WordPress packages
         run: python3 scripts/package.py
