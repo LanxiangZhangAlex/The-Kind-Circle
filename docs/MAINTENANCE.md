@@ -60,11 +60,11 @@ The task editor accepts either mission-only text or a complete formatted descrip
 
 ## Cloudflare Turnstile and enquiry form validation
 
-Maintain the native integration at **Contact → Integration → Turnstile**. The expected state is **Turnstile is active on this site**. The Cloudflare widget is named **The Kind Circle – WordPress forms**, uses Managed mode and permits **thekindcircle.ee**. Keep site/secret keys in runtime settings only; never copy them into Git or screenshots. Configure fresh keys after migration, and update allowed hostnames when changing domain. No additional CAPTCHA plugin or per-form code is required.
+Maintain the native integration at **Contact → Integration → Turnstile**. The expected state is **Turnstile is active on this site**. The Cloudflare widget is named **The Kind Circle – WordPress forms**, uses Managed mode and permits **thekindcircle.ee**. Keep site/secret keys in runtime settings only; never copy them into Git or screenshots. Configure fresh keys after migration, and update allowed hostnames when changing domain. CF7 uses its native integration. Site Tools 1.9.2 reuses these runtime keys for the separate booking, newsletter and community-comment forms; keep both plugins active.
 
-On 2026-11-24, all 12 enquiry forms were resaved after integration; the complete 19-form list showed zero configuration errors. Autoresponders in Mail (2) remain enabled. Organiser notification recipient remains info@thekindcircle.ee, with the submitter in Reply-To. Never use a visitor address as From.
+On 2026-11-24, all 12 enquiry forms were resaved after integration; the complete 19-form list showed zero configuration errors. As of 2026-12-07, Mail (2) autoresponders are disabled on all 12 enquiry forms to prevent confirmation mail being sent to arbitrary submitted addresses. The on-page success message remains. Organiser notification recipient remains info@thekindcircle.ee, with the submitter in Reply-To. Never use a visitor address as From.
 
-EN/ET Contact pages generated valid client-side challenge responses. No real form was submitted and actual mailbox delivery remains unverified. Turnstile is not an SMTP service. Continue checking Flamingo as well as email; photo-submission forms retain skip_mail. This CF7 integration does not change Events Manager booking fields or protect the separate custom guest-comment endpoint.
+EN/ET Contact pages generated valid client-side challenge responses. No real form was submitted and actual mailbox delivery remains unverified. Turnstile is not an SMTP service. Continue checking Flamingo as well as email; photo-submission forms retain skip_mail. Booking fields are unchanged. Site Tools 1.9.2 separately protects new public Events Manager bookings, Newsletter subscriptions and anonymous community-comment writes with Turnstile.
 
 If validation fails, inspect the visible error, allowed hostname and whether challenges.cloudflare.com scripts are blocked. Check Flamingo before asking someone to resubmit. Do not disable protection just to silence an error.
 
@@ -87,3 +87,17 @@ The queue captures temporary HTML/from filters and copies attachments to protect
 After Zone confirms unblocking: review pending messages and any expired links, resume in Tools, verify the controlled test and Zone `sent` status plus real receipt, and then review missed bookings separately. Messages discarded before 1.9.1 are not automatically recovered; avoid duplicate confirmations when resending them.
 
 Organiser notifications now go to the organisation mailbox. Mailbox forwarding delivers administrator copies while retaining the original; the extra Events Manager event-owner copy was disabled to avoid duplicates. Personal forwarding targets belong in Zone settings, not this public repository.
+
+## Form abuse incident and protection (2026-12-07, Site Tools 1.9.2)
+
+Zone identified a Contact enquiry auto-reply to a blacklisted submitted address as the trigger for the 2026-11-24 restriction. The incident preceded the Turnstile installation later that day. A rate-limited queue controls volume; it does not prevent this abuse or remove the provider block.
+
+All 12 enquiry Mail (2) auto-replies are now off; organiser notification and Reply-To remain. New setup defaults also keep auto-replies off. Photo submissions retain skip_mail. Do not re-enable visitor auto-replies merely to acknowledge receipt: use the existing on-page success message.
+
+CF7 natively verifies its challenge on the server. Site Tools also fails closed if that integration is inactive. Separate Site Tools guards verify public event bookings, Newsletter subscriptions and comment writes before their records/notifications are created. They require a successful Cloudflare Siteverify response, matching hostname and matching form action. Missing, malformed, expired/reused or invalid tokens and verification-service failures are rejected. Reading comments and liking posts retain their existing nonce/rate limits. Administrator booking edits, cancellation and reminders remain separate from public new-booking validation; trusted Newsletter imports/cron remain available.
+
+Maintain keys only at Contact → Integration → Turnstile. Never publish the secret. Tools → Form protection / 表单防护 shows integration status and offers no-mail rejection checks and a real challenge verification. A successful diagnostic verifies the challenge chain only; it is not proof of mailbox delivery. Test the public EN/ET forms after changes and inspect Flamingo/bookings/subscribers as appropriate. Do not bypass challenges to fix a submission error.
+
+The queue remains paused until Zone confirms unblocking. Review pending recipients and expired links before resuming; then verify Zone logs and actual mailboxes. Software update status and the live challenge/rejection checks must be verified independently from GitHub tests. Existing forwarded-mail configuration is independent of website sending.
+
+Deployment verification on 2026-12-07: Siteverify returned HTTP 200 and rejected the invalid diagnostic token; a real browser challenge passed server hostname/action validation without creating mail or records. EN/ET event and newsletter forms generated tokens, and the opened community-comment form did too. GitHub checks passed: 25 protection, 41 interaction, 23 queue and 22 description checks. WordPress reported core/plugins/themes up to date. The sending queue was still PAUSED with its existing single test notification; no delivery restoration is claimed.
