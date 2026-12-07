@@ -63,3 +63,29 @@ function tkcf_comment_guard() {
 }
 add_action('wp_ajax_tkci_public', 'tkcf_comment_guard', 1);
 add_action('wp_ajax_nopriv_tkci_public', 'tkcf_comment_guard', 1);
+
+add_action('admin_menu', function () {
+    add_management_page('Form protection', 'Form protection / 表单防护', 'manage_options', 'tkc-form-protection', 'tkcf_admin');
+});
+function tkcf_admin() {
+    if (!current_user_can('manage_options')) return;
+    echo '<div class="wrap"><h1>Form protection / 表单防护</h1>';
+    echo '<p>Turnstile: <strong>' . (tkcf_service() ? 'ACTIVE' : 'INACTIVE — public submissions blocked') . '</strong></p>';
+    echo '<p>CF7 enquiries and photo submissions use native server verification. New event bookings, newsletter subscriptions and community comments use server verification bound to this hostname and form action.</p>';
+    echo '<p>Enquiry auto-replies must stay disabled in Contact → Mail (2). Administrator notifications remain enabled. Do not disable Site Tools or the CF7 Turnstile integration.</p>';
+    if (isset($_POST['tkcf_test'])) {
+        check_admin_referer('tkcf_test');
+        $saved = $_POST;
+        $cases = ['Missing token' => '', 'Malformed token' => ['invalid'], 'Invalid token (live Siteverify)' => 'tkc-invalid-diagnostic-token'];
+        echo '<ul>';
+        foreach ($cases as $label => $token) {
+            $_POST = ['tkc_turnstile_response' => $token];
+            $rejected = !tkcf_verify('booking');
+            echo '<li>' . esc_html($label) . ': <strong>' . ($rejected ? 'REJECTED (expected)' : 'UNEXPECTED ACCEPTANCE — investigate') . '</strong></li>';
+        }
+        $_POST = $saved;
+        echo '</ul><p>No booking, subscriber, comment or email was created by these checks. Rejection alone does not prove a successful legitimate submission.</p>';
+    }
+    echo '<form method="post">'; wp_nonce_field('tkcf_test');
+    echo '<button class="button" name="tkcf_test" value="1">Run rejection checks (no mail)</button></form></div>';
+}
